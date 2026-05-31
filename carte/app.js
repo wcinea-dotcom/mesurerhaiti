@@ -129,6 +129,34 @@ function focusFeature(f) {
   if (target) { map.fitBounds(target.getBounds(), { maxZoom: 11, padding: [20, 20] }); target.openTooltip(); }
 }
 
+/* Cadrage robuste : invalide la taille du conteneur avant fitBounds,
+   plafonne le zoom (sinon un conteneur 0×0 calcule zoom max et affiche du gris),
+   et reprogramme un recadrage différé pour les cas où la mise en page n'est pas
+   encore stabilisée (iframe, chargement lent, 100vh non résolu). */
+function fitToLayer() {
+  if (!layer) return;
+  const b = layer.getBounds();
+  if (!b.isValid()) return;
+  map.invalidateSize(false);
+  map.fitBounds(b, { padding: [12, 12], maxZoom: 10 });
+  // recadrage différé une fois la taille réelle connue
+  requestAnimationFrame(() => {
+    map.invalidateSize(false);
+    if (map.getSize().x > 0 && map.getSize().y > 0) {
+      map.fitBounds(b, { padding: [12, 12], maxZoom: 10 });
+    }
+  });
+}
+
+// Si le conteneur change de taille (chargement, rotation, redimensionnement),
+// on réinvalide et on recadre sur la couche courante.
+window.addEventListener("resize", () => { if (layer) fitToLayer(); });
+window.addEventListener("load", () => { if (layer) fitToLayer(); });
+if (window.ResizeObserver) {
+  const ro = new ResizeObserver(() => { if (layer) { map.invalidateSize(false); } });
+  ro.observe(document.getElementById("map"));
+}
+
 async function loadLevel(lvl) {
   currentLevel = lvl;
   loader.classList.add("show");
@@ -146,7 +174,7 @@ async function loadLevel(lvl) {
 
     if (layer) map.removeLayer(layer);
     layer = L.geoJSON(gj, { style: styleFor, onEachFeature }).addTo(map);
-    map.fitBounds(layer.getBounds(), { padding: [10, 10] });
+    fitToLayer();
 
     updateLegend();
     updateRanking();

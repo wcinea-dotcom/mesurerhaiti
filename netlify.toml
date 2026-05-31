@@ -1,0 +1,10 @@
+# Configuration Netlify — site « Mesurer Haïti »
+# Le dépôt = ce dossier ; le site est entièrement statique, rien à compiler.
+[build]
+  publish = "."
+
+# URLs « propres » (sans .html)
+[[redirects]]
+  from = "/carte"
+  to = "/carte/index.html"
+  status = 200

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MESURER HAÏTI — Carte administrative</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="sidebar">
+    <h1>MESURER HAÏTI</h1>
+    <p class="sub">Découpage administratif officiel (CNIGS / HDX, 2018)</p>
+
+    <div class="block">
+      <label>Niveau</label>
+      <div id="levelButtons">
+        <button data-level="1" class="active">Départements (10)</button>
+        <button data-level="2">Communes (140)</button>
+        <button data-level="3">Sections communales (570)</button>
+      </div>
+    </div>
+
+    <div class="block">
+      <label>Colorer par</label>
+      <select id="metric">
+        <option value="superficie_km2">Superficie (km²)</option>
+        <option value="departement_nom">Département (catégoriel)</option>
+      </select>
+    </div>
+
+    <div class="block">
+      <label>Rechercher</label>
+      <input id="search" type="text" placeholder="Nom de zone…" autocomplete="off" />
+      <div id="searchResults"></div>
+    </div>
+
+    <div id="info" class="block info">
+      <em>Survole ou clique une zone pour voir ses mesures.</em>
+    </div>
+
+    <div id="ranking" class="block">
+      <label>Classement par superficie</label>
+      <ol id="rankList"></ol>
+    </div>
+
+    <p class="credit">Source : Centre National de l'Information Géo-Spatiale (CNIGS) via HDX.
+      Données 100 % officielles.</p>
+  </div>
+
+  <div id="map"></div>
+  <div id="legend"></div>
+  <div id="loader">Chargement…</div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="app.js"></script>
+</body>
+</html>
