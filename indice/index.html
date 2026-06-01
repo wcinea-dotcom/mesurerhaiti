@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Indice d'Opportunité — Mesurer Haïti</title>
-<meta name="description" content="Indice d'Opportunité Territoriale d'Haïti : un score par département, calculé sur 7 critères (agriculture, tourisme, connexions, environnement, social, éducation, sécurité)." />
+<meta name="description" content="Indice d'Opportunité Territoriale d'Haïti : un score par département et par commune, calculé sur 7 critères (agriculture, tourisme, connexions, environnement, social, éducation, sécurité)." />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -34,42 +34,50 @@
   .nav a:hover{background:var(--cloud);color:var(--navy)}
   .nav a.active{color:var(--navy);background:var(--cloud)}
 
-  .page-head{background:linear-gradient(150deg,var(--navy),var(--navy-2) 60%,#0c2a4d);color:#fff;padding:2.6rem 0 2.2rem}
+  .page-head{background:linear-gradient(150deg,var(--navy),var(--navy-2) 60%,#0c2a4d);color:#fff;padding:2.4rem 0 2rem}
   .page-head .kick{font-size:.7rem;font-weight:700;letter-spacing:.3em;color:var(--gold);text-transform:uppercase}
   .page-head h1{font-family:'Playfair Display',serif;font-size:clamp(1.7rem,3.4vw,2.6rem);margin-top:.5rem}
   .page-head p{color:#d7e2f0;margin-top:.7rem;max-width:70ch;font-weight:300}
   .draft-flag{display:inline-block;margin-top:1rem;font-size:.74rem;font-weight:600;background:rgba(224,165,38,.18);color:#ffd97a;border:1px solid rgba(224,165,38,.4);padding:.4rem .8rem;border-radius:8px}
 
-  .layout{display:grid;grid-template-columns:1.35fr .9fr;gap:1.5rem;padding:1.8rem 0 3rem}
+  .toolbar{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;padding:1.2rem 1.4rem 0}
+  .seg{display:inline-flex;background:var(--cloud);border:1px solid var(--line);border-radius:10px;padding:.25rem}
+  .seg button{border:0;background:none;font:inherit;font-weight:600;font-size:.86rem;color:var(--ink-soft);padding:.5rem .95rem;border-radius:8px;cursor:pointer;transition:.15s}
+  .seg button.active{background:var(--navy);color:#fff}
+  .search{flex:1;min-width:180px;max-width:320px;border:1px solid var(--line);border-radius:9px;padding:.55rem .8rem;font:inherit;font-size:.88rem}
+  .search:focus{outline:none;border-color:var(--blue)}
+
+  .layout{display:grid;grid-template-columns:1.35fr .9fr;gap:1.5rem;padding:1.1rem 0 3rem}
   .card{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(11,37,69,.05)}
   .card .card-head{padding:.9rem 1.1rem;border-bottom:1px solid var(--line);font-weight:700;color:var(--navy);font-size:.95rem;display:flex;justify-content:space-between;align-items:center}
-  #map{height:540px;width:100%}
+  #map{height:560px;width:100%}
   .legend{padding:.8rem 1.1rem;display:flex;flex-wrap:wrap;gap:.5rem 1.1rem;border-top:1px solid var(--line);font-size:.76rem;color:var(--ink-soft)}
   .legend .row{display:flex;align-items:center;gap:.4rem}
   .legend .sw{width:16px;height:16px;border-radius:4px;display:inline-block}
 
-  .rank{list-style:none;margin:0;padding:.4rem 0}
-  .rank li{display:flex;align-items:center;gap:.7rem;padding:.55rem 1.1rem;cursor:pointer;border-left:4px solid transparent;transition:.12s}
+  .rank{list-style:none;margin:0;padding:.4rem 0;max-height:520px;overflow:auto}
+  .rank li{display:flex;align-items:center;gap:.7rem;padding:.5rem 1.1rem;cursor:pointer;border-left:4px solid transparent;transition:.12s}
   .rank li:hover{background:var(--cloud)}
   .rank li.sel{background:#eef4fb;border-left-color:var(--blue)}
-  .rank .pos{font-family:'Playfair Display',serif;font-weight:700;color:var(--grey);width:1.5rem;text-align:center}
-  .rank .nm{flex:1;font-weight:600;color:var(--navy);font-size:.92rem}
-  .rank .sc{font-weight:800;font-size:1rem}
-  .rank .bar{height:6px;border-radius:4px;background:var(--line);width:90px;overflow:hidden;flex-shrink:0}
+  .rank .pos{font-family:'Playfair Display',serif;font-weight:700;color:var(--grey);width:1.7rem;text-align:center;font-size:.85rem}
+  .rank .nm{flex:1;font-weight:600;color:var(--navy);font-size:.9rem}
+  .rank .nm small{display:block;font-weight:500;color:var(--grey);font-size:.72rem}
+  .rank .bar{height:6px;border-radius:4px;background:var(--line);width:70px;overflow:hidden;flex-shrink:0}
   .rank .bar i{display:block;height:100%}
+  .rank .sc{font-weight:800;font-size:.95rem;width:2.6rem;text-align:right}
 
   .detail{padding:1.1rem}
   .detail .empty{color:var(--grey);font-size:.9rem;text-align:center;padding:1.4rem 0}
-  .detail h3{font-family:'Playfair Display',serif;color:var(--navy);font-size:1.25rem;display:flex;align-items:baseline;gap:.6rem}
+  .detail h3{font-family:'Playfair Display',serif;color:var(--navy);font-size:1.22rem;display:flex;align-items:baseline;gap:.6rem}
   .detail h3 .idx{margin-left:auto;font-size:1.6rem;font-weight:800}
   .detail .sub{font-size:.78rem;color:var(--grey);margin:.2rem 0 1rem}
-  .crit{margin:.55rem 0}
-  .crit .lab{display:flex;justify-content:space-between;font-size:.8rem;color:var(--ink-soft);margin-bottom:.22rem}
+  .crit{margin:.5rem 0}
+  .crit .lab{display:flex;justify-content:space-between;font-size:.8rem;color:var(--ink-soft);margin-bottom:.2rem}
   .crit .lab b{color:var(--navy)}
   .crit .track{height:9px;background:var(--cloud);border-radius:5px;overflow:hidden}
   .crit .track i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--blue),var(--navy-2))}
 
-  .note{padding:1.4rem 0 0;color:var(--ink-soft);font-size:.86rem;max-width:80ch}
+  .note{padding:1.2rem 0 0;color:var(--ink-soft);font-size:.86rem;max-width:80ch}
   .note b{color:var(--navy)}
   footer{background:var(--navy);color:#9fb4cc;text-align:center;padding:1.6rem;font-size:.78rem;margin-top:1rem}
   footer a{color:#cdd9ea}
@@ -98,28 +106,36 @@
   <div class="wrap">
     <div class="kick">Indice d'Opportunité Territoriale</div>
     <h1>Où sont les opportunités de développement en Haïti&nbsp;?</h1>
-    <p>Un score de 0 à 100 par département, calculé sur 7 critères : capacité agricole, potentiel touristique,
+    <p>Un score de 0 à 100 par département et par commune, calculé sur 7 critères : capacité agricole, potentiel touristique,
        connexions internationales, résilience environnementale, résilience sociale, éducation et sécurité.
        Plus le score est élevé, plus le territoire présente d'opportunités.</p>
-    <span class="draft-flag">⚠️ Chiffres provisoires (brouillon) — à valider et corriger</span>
+    <span class="draft-flag">⚠️ Chiffres provisoires (brouillon) — chaque commune part des notes de son département, à corriger</span>
   </div>
 </section>
 
+<div class="wrap toolbar">
+  <div class="seg" id="levelSeg">
+    <button data-level="dept" class="active">Départements (10)</button>
+    <button data-level="commune">Communes (140)</button>
+  </div>
+  <input class="search" id="search" type="search" placeholder="🔎 Rechercher un territoire…" />
+</div>
+
 <div class="wrap layout">
   <div class="card">
-    <div class="card-head"><span>Carte de l'indice par département</span></div>
+    <div class="card-head"><span id="mapTitle">Carte de l'indice par département</span></div>
     <div id="map"></div>
     <div class="legend" id="legend"></div>
   </div>
 
   <div>
     <div class="card">
-      <div class="card-head"><span>Classement</span><span style="font-weight:500;color:var(--grey);font-size:.78rem">10 départements</span></div>
+      <div class="card-head"><span>Classement</span><span id="rankCount" style="font-weight:500;color:var(--grey);font-size:.78rem"></span></div>
       <ol class="rank" id="rank"></ol>
     </div>
     <div class="card" style="margin-top:1.2rem">
-      <div class="card-head"><span>Détail du département</span></div>
-      <div class="detail" id="detail"><div class="empty">Clique un département sur la carte ou dans le classement pour voir le détail des 7 critères.</div></div>
+      <div class="card-head"><span>Détail</span></div>
+      <div class="detail" id="detail"><div class="empty">Clique un territoire sur la carte ou dans le classement pour voir le détail des 7 critères.</div></div>
     </div>
   </div>
 </div>
@@ -128,8 +144,8 @@
   <p><b>Méthode.</b> Chaque critère est noté de 0 à 100. Pour l'environnement, le social et la sécurité, la note
   exprime la <b>résilience</b> (100 = peu vulnérable / très sûr). L'indice final est une moyenne pondérée :
   agriculture 20&nbsp;%, tourisme 15&nbsp;%, connexions 15&nbsp;%, environnement 15&nbsp;%, social 15&nbsp;%, éducation 10&nbsp;%, sécurité 10&nbsp;%.
-  Les valeurs actuelles sont des estimations de départ destinées à être affinées avec des données officielles
-  (IHSI, MARNDR, HDX, ACLED, etc.).</p>
+  <b>Au niveau commune</b>, chaque commune hérite pour l'instant des notes de son département : c'est un point de départ
+  destiné à être corrigé commune par commune avec des données locales (IHSI, MARNDR, HDX, ACLED, etc.).</p>
 </div>
 
 <footer>© 2026 Mesurer Haïti · Indice d'Opportunité (version de travail) · <a href="../index.html">Retour à l'accueil</a></footer>
@@ -139,31 +155,36 @@
 <script>
 /* ---- Critères + poids ---- */
 const CRIT = [
-  {key:"agri",    lab:"Agriculture",                w:0.20},
-  {key:"tour",    lab:"Tourisme",                   w:0.15},
-  {key:"connex",  lab:"Connexions internationales", w:0.15},
-  {key:"env",     lab:"Résilience environnementale",w:0.15},
-  {key:"soc",     lab:"Résilience sociale",         w:0.15},
-  {key:"educ",    lab:"Éducation",                  w:0.10},
-  {key:"secu",    lab:"Sécurité",                   w:0.10},
+  {key:"agri",   lab:"Agriculture",                w:0.20},
+  {key:"tour",   lab:"Tourisme",                   w:0.15},
+  {key:"connex", lab:"Connexions internationales", w:0.15},
+  {key:"env",    lab:"Résilience environnementale",w:0.15},
+  {key:"soc",    lab:"Résilience sociale",         w:0.15},
+  {key:"educ",   lab:"Éducation",                  w:0.10},
+  {key:"secu",   lab:"Sécurité",                   w:0.10},
 ];
-
-/* ---- Données provisoires par département (clé = pcode) ---- */
-const DATA = {
-  "HT05":{nom:"Artibonite", agri:85,tour:40,connex:65,env:35,soc:42,educ:50,secu:30},
-  "HT01":{nom:"Ouest",      agri:78,tour:75,connex:95,env:40,soc:55,educ:75,secu:15},
-  "HT07":{nom:"Sud",        agri:76,tour:80,connex:55,env:35,soc:45,educ:55,secu:62},
-  "HT08":{nom:"Grand'Anse", agri:72,tour:60,connex:38,env:40,soc:35,educ:40,secu:70},
-  "HT06":{nom:"Centre",     agri:64,tour:38,connex:45,env:50,soc:32,educ:38,secu:40},
-  "HT03":{nom:"Nord",       agri:60,tour:88,connex:80,env:48,soc:48,educ:58,secu:65},
-  "HT02":{nom:"Sud-Est",    agri:52,tour:82,connex:40,env:42,soc:38,educ:45,secu:62},
-  "HT10":{nom:"Nippes",     agri:46,tour:45,connex:48,env:40,soc:40,educ:42,secu:70},
-  "HT04":{nom:"Nord-Est",   agri:40,tour:42,connex:60,env:50,soc:42,educ:42,secu:70},
-  "HT09":{nom:"Nord-Ouest", agri:24,tour:40,connex:42,env:25,soc:28,educ:32,secu:68},
-};
-
 function indexOf(d){ return Math.round(CRIT.reduce((s,c)=>s+d[c.key]*c.w,0)*10)/10; }
-Object.values(DATA).forEach(d=> d.idx = indexOf(d));
+
+/* ---- Source de données : base Supabase (table indice_opportunite) ---- */
+const SUPA_URL = "https://tlrtfbqnzhbusyzllzbc.supabase.co";
+const SUPA_KEY = "sb_publishable_7cdHZ_q97rPtrhy21OguDw_IvHMEn6T";
+let ROWS = {};  // clé = zone_pcode -> enregistrement normalisé
+async function fetchRows(){
+  const cols = "zone_pcode,niveau,nom,departement_nom,agriculture,tourisme,connexions,environnement,social,education,securite,indice";
+  const res = await fetch(SUPA_URL + "/rest/v1/indice_opportunite?select=" + cols,
+                          { headers: { apikey: SUPA_KEY, Authorization: "Bearer " + SUPA_KEY } });
+  if(!res.ok) throw new Error("Supabase " + res.status);
+  const data = await res.json();
+  ROWS = {};
+  data.forEach(r=>{
+    ROWS[r.zone_pcode] = {
+      nom:r.nom, sub:(r.niveau==="commune"?r.departement_nom:null),
+      agri:r.agriculture, tour:r.tourisme, connex:r.connexions,
+      env:r.environnement, soc:r.social, educ:r.education, secu:r.securite,
+      idx:(r.indice!=null ? parseFloat(r.indice) : null)
+    };
+  });
+}
 
 /* ---- Échelle de couleur (RdYlGn) ---- */
 const SCALE = [
@@ -176,17 +197,19 @@ const SCALE = [
 ];
 function colorIdx(v){ for(const s of SCALE){ if(v>=s.min) return s.col; } return "#d73027"; }
 
-/* ---- Carte ---- */
+/* ---- Configuration des niveaux ---- */
+const LEVELS = {
+  dept:    {file:"../carte/data/haiti_departements.geojson", idKey:"departement_pcode", nameKey:"departement_nom", subKey:null,             label:"département",        plural:"départements"},
+  commune: {file:"../carte/data/haiti_communes.geojson",     idKey:"commune_pcode",     nameKey:"commune_nom",     subKey:"departement_nom", label:"commune",            plural:"communes"},
+};
+
+/* ---- État ---- */
 const map = L.map("map",{preferCanvas:true,scrollWheelZoom:true}).setView([19.0,-72.8],7);
 L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
   {attribution:"&copy; OpenStreetMap, &copy; CARTO",maxZoom:18}).addTo(map);
 
-let layer=null, selectedPcode=null;
+let level="dept", layer=null, DATA={}, selectedId=null, geojsonCache={};
 
-function styleFor(f){
-  const d = DATA[f.properties.departement_pcode];
-  return {fillColor: d?colorIdx(d.idx):"#ccc", fillOpacity:.8, color:"#fff", weight:1.3};
-}
 function fit(){
   if(!layer) return;
   const b=layer.getBounds(); if(!b.isValid()) return;
@@ -198,42 +221,54 @@ function fit(){
 window.addEventListener("resize",fit);
 window.addEventListener("load",fit);
 
-function select(pcode){
-  selectedPcode=pcode;
-  layer && layer.setStyle(f=>{
-    const base=styleFor(f);
-    if(f.properties.departement_pcode===pcode){ base.weight=3; base.color="#0B2545"; }
-    return base;
-  });
-  renderDetail(pcode);
-  renderRank();
-  let target=null; layer.eachLayer(l=>{ if(l.feature.properties.departement_pcode===pcode) target=l; });
-  if(target) map.fitBounds(target.getBounds(),{maxZoom:9,padding:[30,30]});
+function styleFor(f){
+  const id=f.properties[LEVELS[level].idKey], d=DATA[id];
+  const base={fillColor: d?colorIdx(d.idx):"#ccc", fillOpacity:.8, color:"#fff", weight: level==="dept"?1.3:0.6};
+  if(id===selectedId){ base.weight=3; base.color="#0B2545"; }
+  return base;
 }
 
-function renderDetail(pcode){
-  const d=DATA[pcode]; const el=document.getElementById("detail");
+function select(id){
+  selectedId=id;
+  if(layer) layer.setStyle(styleFor);
+  renderDetail(id);
+  markRank();
+  let target=null; layer.eachLayer(l=>{ if(l.feature.properties[LEVELS[level].idKey]===id) target=l; });
+  if(target) map.fitBounds(target.getBounds(),{maxZoom: level==="dept"?9:11, padding:[28,28]});
+}
+
+function rankedList(){ return [...Object.entries(DATA)].sort((a,b)=>b[1].idx-a[1].idx); }
+
+function renderDetail(id){
+  const d=DATA[id], el=document.getElementById("detail");
   if(!d){ el.innerHTML='<div class="empty">—</div>'; return; }
-  const rank=[...Object.values(DATA)].sort((a,b)=>b.idx-a.idx).findIndex(x=>x.nom===d.nom)+1;
+  const sorted=rankedList(); const rank=sorted.findIndex(([k])=>k===id)+1;
   const bars=CRIT.map(c=>`
     <div class="crit">
       <div class="lab"><span>${c.lab} <span style="color:#9aa">(${Math.round(c.w*100)}%)</span></span><b>${d[c.key]}</b></div>
       <div class="track"><i style="width:${d[c.key]}%"></i></div>
     </div>`).join("");
+  const sub = d.sub ? `${d.sub} · ` : "";
   el.innerHTML=`<h3>${d.nom}<span class="idx" style="color:${colorIdx(d.idx)}">${d.idx}</span></h3>
-    <div class="sub">Rang ${rank}ᵉ sur 10 · indice /100</div>${bars}`;
+    <div class="sub">${sub}Rang ${rank}ᵉ sur ${sorted.length} · indice /100</div>${bars}`;
 }
 
-function renderRank(){
-  const sorted=[...Object.entries(DATA)].sort((a,b)=>b[1].idx-a[1].idx);
-  document.getElementById("rank").innerHTML=sorted.map(([pc,d],i)=>`
-    <li data-pc="${pc}" class="${pc===selectedPcode?'sel':''}">
+function renderRank(filter=""){
+  const q=filter.trim().toLowerCase();
+  let list=rankedList();
+  if(q) list=list.filter(([k,d])=> d.nom.toLowerCase().includes(q) || (d.sub||"").toLowerCase().includes(q));
+  document.getElementById("rankCount").textContent = `${list.length} ${LEVELS[level].plural}`;
+  document.getElementById("rank").innerHTML=list.map(([id,d],i)=>`
+    <li data-id="${id}" class="${id===selectedId?'sel':''}">
       <span class="pos">${i+1}</span>
-      <span class="nm">${d.nom}</span>
+      <span class="nm">${d.nom}${d.sub?`<small>${d.sub}</small>`:""}</span>
       <span class="bar"><i style="width:${d.idx}%;background:${colorIdx(d.idx)}"></i></span>
       <span class="sc" style="color:${colorIdx(d.idx)}">${d.idx}</span>
     </li>`).join("");
-  document.querySelectorAll("#rank li").forEach(li=>li.onclick=()=>select(li.dataset.pc));
+  document.querySelectorAll("#rank li").forEach(li=>li.onclick=()=>select(li.dataset.id));
+}
+function markRank(){
+  document.querySelectorAll("#rank li").forEach(li=>li.classList.toggle("sel",li.dataset.id===selectedId));
 }
 
 function renderLegend(){
@@ -242,27 +277,56 @@ function renderLegend(){
     SCALE.map(s=>`<span class="row"><span class="sw" style="background:${s.col}"></span>${s.lab}</span>`).join("");
 }
 
-fetch("../carte/data/haiti_departements.geojson")
-  .then(r=>r.json())
-  .then(gj=>{
-    layer=L.geoJSON(gj,{
-      style:styleFor,
-      onEachFeature:(f,l)=>{
-        const d=DATA[f.properties.departement_pcode];
-        l.bindTooltip(`${f.properties.departement_nom}<br><b>Indice ${d?d.idx:'—'}</b>`,{sticky:true});
-        l.on({
-          mouseover:e=>{ if(f.properties.departement_pcode!==selectedPcode) e.target.setStyle({weight:2.4,color:"#0B2545"}); },
-          mouseout: e=>{ if(f.properties.departement_pcode!==selectedPcode) layer.resetStyle(e.target); },
-          click:    ()=>select(f.properties.departement_pcode),
-        });
-      }
-    }).addTo(map);
-    fit();
-  })
-  .catch(e=>{ document.getElementById("detail").innerHTML='<div class="empty" style="color:#b00">Erreur de chargement de la carte : '+e.message+'</div>'; });
+function buildData(features){
+  const L=LEVELS[level], out={};
+  features.forEach(f=>{
+    const p=f.properties, id=p[L.idKey];
+    const r=ROWS[id];
+    if(!r) return; // pas (encore) de données pour cette zone
+    const rec={ nom:r.nom||p[L.nameKey], sub:r.sub || (L.subKey?p[L.subKey]:null),
+                agri:r.agri,tour:r.tour,connex:r.connex,env:r.env,soc:r.soc,educ:r.educ,secu:r.secu };
+    rec.idx=(r.idx!=null) ? r.idx : indexOf(rec);
+    out[id]=rec;
+  });
+  return out;
+}
+
+async function loadLevel(lvl){
+  level=lvl; selectedId=null;
+  document.getElementById("mapTitle").textContent = "Carte de l'indice par "+LEVELS[lvl].label;
+  document.getElementById("detail").innerHTML='<div class="empty">Clique un territoire pour voir le détail des 7 critères.</div>';
+  let gj=geojsonCache[lvl];
+  if(!gj){ gj=await (await fetch(LEVELS[lvl].file)).json(); geojsonCache[lvl]=gj; }
+  DATA=buildData(gj.features);
+  if(layer) map.removeLayer(layer);
+  layer=L.geoJSON(gj,{
+    style:styleFor,
+    onEachFeature:(f,l)=>{
+      const id=f.properties[LEVELS[lvl].idKey], d=DATA[id];
+      l.bindTooltip(`${d?d.nom:f.properties[LEVELS[lvl].nameKey]}<br><b>Indice ${d?d.idx:'—'}</b>`,{sticky:true});
+      l.on({
+        mouseover:e=>{ if(id!==selectedId) e.target.setStyle({weight: lvl==="dept"?2.4:1.6,color:"#0B2545"}); },
+        mouseout: e=>{ if(id!==selectedId) layer.resetStyle(e.target); },
+        click:    ()=>select(id),
+      });
+    }
+  }).addTo(map);
+  fit();
+  renderRank(document.getElementById("search").value);
+}
+
+/* ---- UI ---- */
+document.getElementById("levelSeg").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  document.querySelectorAll("#levelSeg button").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");
+  document.getElementById("search").value="";
+  loadLevel(b.dataset.level);
+});
+document.getElementById("search").addEventListener("input",e=>renderRank(e.target.value));
 
 renderLegend();
-renderRank();
+loadLevel("dept");
 </script>
 </body>
 </html>
