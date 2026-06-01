@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Indice d'Opportunité — Mesurer Haïti</title>
+<meta name="description" content="Indice d'Opportunité Territoriale d'Haïti : un score par département, calculé sur 7 critères (agriculture, tourisme, connexions, environnement, social, éducation, sécurité)." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+<style>
+  :root{
+    --navy:#0B2545;--navy-2:#13315C;--blue:#1D5D9B;--ink:#0E1B2A;--ink-soft:#41566B;
+    --grey:#6B7C90;--line:#E4E9F0;--cloud:#F4F7FB;--white:#fff;--gold:#E0A526;
+    --haiti-red:#D21034;--haiti-blue:#00209F;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Inter','Segoe UI',sans-serif;color:var(--ink);background:var(--white);line-height:1.5}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 1.4rem}
+
+  .top-bar{background:var(--navy);color:#cdd9ea;font-size:.7rem;letter-spacing:.2em;text-align:center;padding:.5rem 1rem;font-weight:500;text-transform:uppercase}
+  .top-bar b{color:var(--gold);font-weight:700}
+  .site-head{position:sticky;top:0;z-index:1000;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .head-inner{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .brand{display:flex;align-items:center;gap:.7rem}
+  .brand .mark{width:36px;height:36px;border-radius:9px;background:linear-gradient(135deg,var(--haiti-blue),var(--blue));position:relative;flex-shrink:0;box-shadow:0 4px 12px rgba(0,32,159,.25)}
+  .brand .mark::after{content:"";position:absolute;inset:0;border-radius:9px;border-bottom:6px solid var(--haiti-red);clip-path:inset(50% 0 0 0 round 9px)}
+  .brand .txt strong{display:block;font-family:'Playfair Display',serif;font-size:1.08rem;color:var(--navy)}
+  .brand .txt span{display:block;font-size:.6rem;letter-spacing:.26em;color:var(--grey);text-transform:uppercase;font-weight:600}
+  .nav{display:flex;gap:.3rem;align-items:center}
+  .nav a{padding:.5rem .8rem;font-size:.82rem;font-weight:600;color:var(--ink-soft);border-radius:7px;transition:.18s}
+  .nav a:hover{background:var(--cloud);color:var(--navy)}
+  .nav a.active{color:var(--navy);background:var(--cloud)}
+
+  .page-head{background:linear-gradient(150deg,var(--navy),var(--navy-2) 60%,#0c2a4d);color:#fff;padding:2.6rem 0 2.2rem}
+  .page-head .kick{font-size:.7rem;font-weight:700;letter-spacing:.3em;color:var(--gold);text-transform:uppercase}
+  .page-head h1{font-family:'Playfair Display',serif;font-size:clamp(1.7rem,3.4vw,2.6rem);margin-top:.5rem}
+  .page-head p{color:#d7e2f0;margin-top:.7rem;max-width:70ch;font-weight:300}
+  .draft-flag{display:inline-block;margin-top:1rem;font-size:.74rem;font-weight:600;background:rgba(224,165,38,.18);color:#ffd97a;border:1px solid rgba(224,165,38,.4);padding:.4rem .8rem;border-radius:8px}
+
+  .layout{display:grid;grid-template-columns:1.35fr .9fr;gap:1.5rem;padding:1.8rem 0 3rem}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(11,37,69,.05)}
+  .card .card-head{padding:.9rem 1.1rem;border-bottom:1px solid var(--line);font-weight:700;color:var(--navy);font-size:.95rem;display:flex;justify-content:space-between;align-items:center}
+  #map{height:540px;width:100%}
+  .legend{padding:.8rem 1.1rem;display:flex;flex-wrap:wrap;gap:.5rem 1.1rem;border-top:1px solid var(--line);font-size:.76rem;color:var(--ink-soft)}
+  .legend .row{display:flex;align-items:center;gap:.4rem}
+  .legend .sw{width:16px;height:16px;border-radius:4px;display:inline-block}
+
+  .rank{list-style:none;margin:0;padding:.4rem 0}
+  .rank li{display:flex;align-items:center;gap:.7rem;padding:.55rem 1.1rem;cursor:pointer;border-left:4px solid transparent;transition:.12s}
+  .rank li:hover{background:var(--cloud)}
+  .rank li.sel{background:#eef4fb;border-left-color:var(--blue)}
+  .rank .pos{font-family:'Playfair Display',serif;font-weight:700;color:var(--grey);width:1.5rem;text-align:center}
+  .rank .nm{flex:1;font-weight:600;color:var(--navy);font-size:.92rem}
+  .rank .sc{font-weight:800;font-size:1rem}
+  .rank .bar{height:6px;border-radius:4px;background:var(--line);width:90px;overflow:hidden;flex-shrink:0}
+  .rank .bar i{display:block;height:100%}
+
+  .detail{padding:1.1rem}
+  .detail .empty{color:var(--grey);font-size:.9rem;text-align:center;padding:1.4rem 0}
+  .detail h3{font-family:'Playfair Display',serif;color:var(--navy);font-size:1.25rem;display:flex;align-items:baseline;gap:.6rem}
+  .detail h3 .idx{margin-left:auto;font-size:1.6rem;font-weight:800}
+  .detail .sub{font-size:.78rem;color:var(--grey);margin:.2rem 0 1rem}
+  .crit{margin:.55rem 0}
+  .crit .lab{display:flex;justify-content:space-between;font-size:.8rem;color:var(--ink-soft);margin-bottom:.22rem}
+  .crit .lab b{color:var(--navy)}
+  .crit .track{height:9px;background:var(--cloud);border-radius:5px;overflow:hidden}
+  .crit .track i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--blue),var(--navy-2))}
+
+  .note{padding:1.4rem 0 0;color:var(--ink-soft);font-size:.86rem;max-width:80ch}
+  .note b{color:var(--navy)}
+  footer{background:var(--navy);color:#9fb4cc;text-align:center;padding:1.6rem;font-size:.78rem;margin-top:1rem}
+  footer a{color:#cdd9ea}
+  @media(max-width:880px){.layout{grid-template-columns:1fr}#map{height:420px}.nav a:not(.active){display:none}}
+</style>
+</head>
+<body>
+
+<div class="top-bar">Observatoire ouvert du territoire haïtien · <b>Indice d'Opportunité — version de travail</b></div>
+
+<header class="site-head">
+  <div class="wrap head-inner">
+    <a class="brand" href="../index.html">
+      <span class="mark"></span>
+      <span class="txt"><strong>Mesurer Haïti</strong><span>Observatoire du territoire</span></span>
+    </a>
+    <nav class="nav">
+      <a href="../index.html">Accueil</a>
+      <a href="../carte/index.html">Carte</a>
+      <a href="index.html" class="active">Indice d'Opportunité</a>
+    </nav>
+  </div>
+</header>
+
+<section class="page-head">
+  <div class="wrap">
+    <div class="kick">Indice d'Opportunité Territoriale</div>
+    <h1>Où sont les opportunités de développement en Haïti&nbsp;?</h1>
+    <p>Un score de 0 à 100 par département, calculé sur 7 critères : capacité agricole, potentiel touristique,
+       connexions internationales, résilience environnementale, résilience sociale, éducation et sécurité.
+       Plus le score est élevé, plus le territoire présente d'opportunités.</p>
+    <span class="draft-flag">⚠️ Chiffres provisoires (brouillon) — à valider et corriger</span>
+  </div>
+</section>
+
+<div class="wrap layout">
+  <div class="card">
+    <div class="card-head"><span>Carte de l'indice par département</span></div>
+    <div id="map"></div>
+    <div class="legend" id="legend"></div>
+  </div>
+
+  <div>
+    <div class="card">
+      <div class="card-head"><span>Classement</span><span style="font-weight:500;color:var(--grey);font-size:.78rem">10 départements</span></div>
+      <ol class="rank" id="rank"></ol>
+    </div>
+    <div class="card" style="margin-top:1.2rem">
+      <div class="card-head"><span>Détail du département</span></div>
+      <div class="detail" id="detail"><div class="empty">Clique un département sur la carte ou dans le classement pour voir le détail des 7 critères.</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap note">
+  <p><b>Méthode.</b> Chaque critère est noté de 0 à 100. Pour l'environnement, le social et la sécurité, la note
+  exprime la <b>résilience</b> (100 = peu vulnérable / très sûr). L'indice final est une moyenne pondérée :
+  agriculture 20&nbsp;%, tourisme 15&nbsp;%, connexions 15&nbsp;%, environnement 15&nbsp;%, social 15&nbsp;%, éducation 10&nbsp;%, sécurité 10&nbsp;%.
+  Les valeurs actuelles sont des estimations de départ destinées à être affinées avec des données officielles
+  (IHSI, MARNDR, HDX, ACLED, etc.).</p>
+</div>
+
+<footer>© 2026 Mesurer Haïti · Indice d'Opportunité (version de travail) · <a href="../index.html">Retour à l'accueil</a></footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+/* ---- Critères + poids ---- */
+const CRIT = [
+  {key:"agri",    lab:"Agriculture",                w:0.20},
+  {key:"tour",    lab:"Tourisme",                   w:0.15},
+  {key:"connex",  lab:"Connexions internationales", w:0.15},
+  {key:"env",     lab:"Résilience environnementale",w:0.15},
+  {key:"soc",     lab:"Résilience sociale",         w:0.15},
+  {key:"educ",    lab:"Éducation",                  w:0.10},
+  {key:"secu",    lab:"Sécurité",                   w:0.10},
+];
+
+/* ---- Données provisoires par département (clé = pcode) ---- */
+const DATA = {
+  "HT05":{nom:"Artibonite", agri:85,tour:40,connex:65,env:35,soc:42,educ:50,secu:30},
+  "HT01":{nom:"Ouest",      agri:78,tour:75,connex:95,env:40,soc:55,educ:75,secu:15},
+  "HT07":{nom:"Sud",        agri:76,tour:80,connex:55,env:35,soc:45,educ:55,secu:62},
+  "HT08":{nom:"Grand'Anse", agri:72,tour:60,connex:38,env:40,soc:35,educ:40,secu:70},
+  "HT06":{nom:"Centre",     agri:64,tour:38,connex:45,env:50,soc:32,educ:38,secu:40},
+  "HT03":{nom:"Nord",       agri:60,tour:88,connex:80,env:48,soc:48,educ:58,secu:65},
+  "HT02":{nom:"Sud-Est",    agri:52,tour:82,connex:40,env:42,soc:38,educ:45,secu:62},
+  "HT10":{nom:"Nippes",     agri:46,tour:45,connex:48,env:40,soc:40,educ:42,secu:70},
+  "HT04":{nom:"Nord-Est",   agri:40,tour:42,connex:60,env:50,soc:42,educ:42,secu:70},
+  "HT09":{nom:"Nord-Ouest", agri:24,tour:40,connex:42,env:25,soc:28,educ:32,secu:68},
+};
+
+function indexOf(d){ return Math.round(CRIT.reduce((s,c)=>s+d[c.key]*c.w,0)*10)/10; }
+Object.values(DATA).forEach(d=> d.idx = indexOf(d));
+
+/* ---- Échelle de couleur (RdYlGn) ---- */
+const SCALE = [
+  {min:60, col:"#1a9850", lab:"60 +"},
+  {min:55, col:"#91cf60", lab:"55 – 60"},
+  {min:50, col:"#d9ef8b", lab:"50 – 55"},
+  {min:45, col:"#fee08b", lab:"45 – 50"},
+  {min:40, col:"#fc8d59", lab:"40 – 45"},
+  {min:0,  col:"#d73027", lab:"< 40"},
+];
+function colorIdx(v){ for(const s of SCALE){ if(v>=s.min) return s.col; } return "#d73027"; }
+
+/* ---- Carte ---- */
+const map = L.map("map",{preferCanvas:true,scrollWheelZoom:true}).setView([19.0,-72.8],7);
+L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+  {attribution:"&copy; OpenStreetMap, &copy; CARTO",maxZoom:18}).addTo(map);
+
+let layer=null, selectedPcode=null;
+
+function styleFor(f){
+  const d = DATA[f.properties.departement_pcode];
+  return {fillColor: d?colorIdx(d.idx):"#ccc", fillOpacity:.8, color:"#fff", weight:1.3};
+}
+function fit(){
+  if(!layer) return;
+  const b=layer.getBounds(); if(!b.isValid()) return;
+  map.invalidateSize(false);
+  map.fitBounds(b,{padding:[14,14],maxZoom:9});
+  requestAnimationFrame(()=>{ map.invalidateSize(false);
+    if(map.getSize().x>0) map.fitBounds(b,{padding:[14,14],maxZoom:9}); });
+}
+window.addEventListener("resize",fit);
+window.addEventListener("load",fit);
+
+function select(pcode){
+  selectedPcode=pcode;
+  layer && layer.setStyle(f=>{
+    const base=styleFor(f);
+    if(f.properties.departement_pcode===pcode){ base.weight=3; base.color="#0B2545"; }
+    return base;
+  });
+  renderDetail(pcode);
+  renderRank();
+  let target=null; layer.eachLayer(l=>{ if(l.feature.properties.departement_pcode===pcode) target=l; });
+  if(target) map.fitBounds(target.getBounds(),{maxZoom:9,padding:[30,30]});
+}
+
+function renderDetail(pcode){
+  const d=DATA[pcode]; const el=document.getElementById("detail");
+  if(!d){ el.innerHTML='<div class="empty">—</div>'; return; }
+  const rank=[...Object.values(DATA)].sort((a,b)=>b.idx-a.idx).findIndex(x=>x.nom===d.nom)+1;
+  const bars=CRIT.map(c=>`
+    <div class="crit">
+      <div class="lab"><span>${c.lab} <span style="color:#9aa">(${Math.round(c.w*100)}%)</span></span><b>${d[c.key]}</b></div>
+      <div class="track"><i style="width:${d[c.key]}%"></i></div>
+    </div>`).join("");
+  el.innerHTML=`<h3>${d.nom}<span class="idx" style="color:${colorIdx(d.idx)}">${d.idx}</span></h3>
+    <div class="sub">Rang ${rank}ᵉ sur 10 · indice /100</div>${bars}`;
+}
+
+function renderRank(){
+  const sorted=[...Object.entries(DATA)].sort((a,b)=>b[1].idx-a[1].idx);
+  document.getElementById("rank").innerHTML=sorted.map(([pc,d],i)=>`
+    <li data-pc="${pc}" class="${pc===selectedPcode?'sel':''}">
+      <span class="pos">${i+1}</span>
+      <span class="nm">${d.nom}</span>
+      <span class="bar"><i style="width:${d.idx}%;background:${colorIdx(d.idx)}"></i></span>
+      <span class="sc" style="color:${colorIdx(d.idx)}">${d.idx}</span>
+    </li>`).join("");
+  document.querySelectorAll("#rank li").forEach(li=>li.onclick=()=>select(li.dataset.pc));
+}
+
+function renderLegend(){
+  document.getElementById("legend").innerHTML =
+    '<span style="font-weight:700;color:var(--navy)">Indice :</span>' +
+    SCALE.map(s=>`<span class="row"><span class="sw" style="background:${s.col}"></span>${s.lab}</span>`).join("");
+}
+
+fetch("../carte/data/haiti_departements.geojson")
+  .then(r=>r.json())
+  .then(gj=>{
+    layer=L.geoJSON(gj,{
+      style:styleFor,
+      onEachFeature:(f,l)=>{
+        const d=DATA[f.properties.departement_pcode];
+        l.bindTooltip(`${f.properties.departement_nom}<br><b>Indice ${d?d.idx:'—'}</b>`,{sticky:true});
+        l.on({
+          mouseover:e=>{ if(f.properties.departement_pcode!==selectedPcode) e.target.setStyle({weight:2.4,color:"#0B2545"}); },
+          mouseout: e=>{ if(f.properties.departement_pcode!==selectedPcode) layer.resetStyle(e.target); },
+          click:    ()=>select(f.properties.departement_pcode),
+        });
+      }
+    }).addTo(map);
+    fit();
+  })
+  .catch(e=>{ document.getElementById("detail").innerHTML='<div class="empty" style="color:#b00">Erreur de chargement de la carte : '+e.message+'</div>'; });
+
+renderLegend();
+renderRank();
+</script>
+</body>
+</html>
