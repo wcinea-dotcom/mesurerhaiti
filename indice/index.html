@@ -326,7 +326,12 @@ document.getElementById("levelSeg").addEventListener("click",e=>{
 document.getElementById("search").addEventListener("input",e=>renderRank(e.target.value));
 
 renderLegend();
-loadLevel("dept");
+(async function init(){
+  try { await fetchRows(); }
+  catch(e){ document.getElementById("detail").innerHTML =
+    '<div class="empty" style="color:#b00">Impossible de charger les données depuis la base : '+e.message+'</div>'; }
+  loadLevel("dept");
+})();
 </script>
 </body>
 </html>
