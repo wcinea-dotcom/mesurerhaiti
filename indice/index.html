@@ -169,21 +169,40 @@ function indexOf(d){ return Math.round(CRIT.reduce((s,c)=>s+d[c.key]*c.w,0)*10)/
 const SUPA_URL = "https://tlrtfbqnzhbusyzllzbc.supabase.co";
 const SUPA_KEY = "sb_publishable_7cdHZ_q97rPtrhy21OguDw_IvHMEn6T";
 let ROWS = {};  // clé = zone_pcode -> enregistrement normalisé
-async function fetchRows(){
+async function fetchRows(attempt){
+  attempt = attempt || 1;
   const cols = "zone_pcode,niveau,nom,departement_nom,agriculture,tourisme,connexions,environnement,social,education,securite,indice";
-  const res = await fetch(SUPA_URL + "/rest/v1/indice_opportunite?select=" + cols,
-                          { headers: { apikey: SUPA_KEY, Authorization: "Bearer " + SUPA_KEY } });
-  if(!res.ok) throw new Error("Supabase " + res.status);
-  const data = await res.json();
-  ROWS = {};
-  data.forEach(r=>{
-    ROWS[r.zone_pcode] = {
-      nom:r.nom, sub:(r.niveau==="commune"?r.departement_nom:null),
-      agri:r.agriculture, tour:r.tourisme, connex:r.connexions,
-      env:r.environnement, soc:r.social, educ:r.education, secu:r.securite,
-      idx:(r.indice!=null ? parseFloat(r.indice) : null)
-    };
-  });
+  try{
+    const res = await fetch(SUPA_URL + "/rest/v1/indice_opportunite?select=" + cols,
+                            { headers: { apikey: SUPA_KEY, Authorization: "Bearer " + SUPA_KEY }, cache:"no-store" });
+    if(!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    const tmp = {};
+    data.forEach(r=>{
+      tmp[r.zone_pcode] = {
+        nom:r.nom, sub:(r.niveau==="commune"?r.departement_nom:null),
+        agri:r.agriculture, tour:r.tourisme, connex:r.connexions,
+        env:r.environnement, soc:r.social, educ:r.education, secu:r.securite,
+        idx:(r.indice!=null ? parseFloat(r.indice) : null)
+      };
+    });
+    if(Object.keys(tmp).length === 0) throw new Error("0 ligne reçue");
+    ROWS = tmp;
+    return true;
+  }catch(e){
+    if(attempt < 3){ await new Promise(r=>setTimeout(r, 600*attempt)); return fetchRows(attempt+1); }
+    throw e;
+  }
+}
+
+function showLoadError(msg){
+  document.getElementById("rank").innerHTML =
+    '<li style="cursor:default;border-left:0;display:block;padding:1.1rem 1.2rem">'+
+    '<b style="color:#c0392b">Données indisponibles</b><br>'+
+    '<span style="font-size:.82rem;color:var(--ink-soft)">La base n’a pas répondu ('+msg+').</span><br>'+
+    '<button onclick="location.reload()" style="margin-top:.7rem;padding:.5rem .9rem;border:0;border-radius:8px;background:var(--navy);color:#fff;font:inherit;font-weight:600;cursor:pointer">↻ Réessayer</button></li>';
+  document.getElementById("detail").innerHTML =
+    '<div class="empty" style="color:#c0392b">Données indisponibles — cliquez « Réessayer ».</div>';
 }
 
 /* ---- Échelle de couleur (RdYlGn) ---- */
