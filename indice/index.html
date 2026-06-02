@@ -346,10 +346,8 @@ document.getElementById("search").addEventListener("input",e=>renderRank(e.targe
 
 renderLegend();
 (async function init(){
-  try { await fetchRows(); }
-  catch(e){ document.getElementById("detail").innerHTML =
-    '<div class="empty" style="color:#b00">Impossible de charger les données depuis la base : '+e.message+'</div>'; }
-  loadLevel("dept");
+  try { await fetchRows(); loadLevel("dept"); }
+  catch(e){ showLoadError(e.message); }
 })();
 </script>
 </body>
